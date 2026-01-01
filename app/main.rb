@@ -17,10 +17,10 @@ loop do
     reason = "OK"
 
     # Status line
-    client.puts "#{HTTP_VERSION} #{statusCode} #{reason}\r\n"
+    client.print "#{HTTP_VERSION} #{statusCode} #{reason}\r\n"
 
     # Headers
-    client.puts "\r\n"
+    client.print "\r\n"
 
     client.close
 end
