@@ -7,3 +7,20 @@ print("Logs from your program will appear here!")
 
 server = TCPServer.new("localhost", 4221)
 client_socket, client_address = server.accept
+
+HTTP_VERSION = "HTTP/1.1"
+
+loop do
+    client = server.accept
+
+    statusCode = 200
+    reason = "OK"
+
+    # Status line
+    client.puts "#{HTTP_VERSION} #{statusCode} #{reason}\r\n"
+
+    # Headers
+    client.puts "\r\n"
+
+    client.close
+end
