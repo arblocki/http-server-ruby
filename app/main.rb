@@ -1,7 +1,7 @@
 require "socket"
 
 # You can use print statements as follows for debugging, they'll be visible when running tests.
-print("Logs from your program will appear here!")
+puts("Logs from your program will appear here!")
 
 # TODO: Uncomment the code below to pass the first stage
 
@@ -10,16 +10,30 @@ server = TCPServer.new("localhost", 4221)
 HTTP_VERSION = "HTTP/1.1"
 
 loop do
-    client = server.accept
+    client_socket = server.accept
 
-    statusCode = 200
+    requestLine = client_socket.gets.chomp
+    
+    # Parse headers
+    headers = []
+    while (line = client_socket.gets) && line != "\r\n"
+        headers << line.chomp
+    end
+
+    # Determine status code based on path
+    verb, path, httpVersion = requestLine.split(' ')
+    statusCode = 404
+    if path == '/'
+        statusCode = 200
+    end
+
     reason = "OK"
 
     # Status line
-    client.print "#{HTTP_VERSION} #{statusCode} #{reason}\r\n"
+    client_socket.print "#{HTTP_VERSION} #{statusCode} #{reason}\r\n"
 
     # Headers
-    client.print "\r\n"
+    client_socket.print "\r\n"
 
-    client.close
+    client_socket.close
 end
