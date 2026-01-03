@@ -20,14 +20,15 @@ loop do
         headers << line.chomp
     end
 
+    statusCode = 404
+    reason = "Not Found"
+
     # Determine status code based on path
     verb, path, httpVersion = requestLine.split(' ')
-    statusCode = 404
     if path == '/'
         statusCode = 200
+        reason = "OK"
     end
-
-    reason = "OK"
 
     # Status line
     client_socket.print "#{HTTP_VERSION} #{statusCode} #{reason}\r\n"
