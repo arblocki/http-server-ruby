@@ -6,7 +6,6 @@ print("Logs from your program will appear here!")
 # TODO: Uncomment the code below to pass the first stage
 
 server = TCPServer.new("localhost", 4221)
-client_socket, client_address = server.accept
 
 HTTP_VERSION = "HTTP/1.1"
 
