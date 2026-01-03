@@ -22,5 +22,8 @@ loop do
     # Headers
     client.print "\r\n"
 
+    # Final
+    client.print "\r\n"
+
     client.close
 end
