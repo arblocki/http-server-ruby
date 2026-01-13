@@ -3,11 +3,18 @@ require "socket"
 # You can use print statements as follows for debugging, they'll be visible when running tests.
 puts("Logs from your program will appear here!")
 
-# TODO: Uncomment the code below to pass the first stage
-
 server = TCPServer.new("localhost", 4221)
 
 HTTP_VERSION = "HTTP/1.1"
+
+# Print headers to socket
+def printHeaders(socket, headers)
+    headers.each {|key, value| 
+        socket.print "#{key}: #{value}\r\n"
+    }
+    # end headers
+    socket.print "\r\n"
+end
 
 loop do
     client_socket = server.accept
@@ -25,16 +32,28 @@ loop do
 
     # Determine status code based on path
     verb, path, httpVersion = requestLine.split(' ')
+    param = ''
     if path == '/'
         statusCode = 200
         reason = "OK"
+    elsif path[0, 6] == '/echo/'
+        statusCode = 200
+        reason = "OK"
+        param = path[6..-1]
     end
 
     # Status line
     client_socket.print "#{HTTP_VERSION} #{statusCode} #{reason}\r\n"
 
     # Headers
-    client_socket.print "\r\n"
+    headers = {
+        "Content-Type": "text/plain",
+        "Content-Length": param.length
+    }
+    printHeaders(client_socket, headers)
+
+    # Body
+    client_socket.print param
 
     client_socket.close
 end
