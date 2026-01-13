@@ -22,9 +22,10 @@ loop do
     requestLine = client_socket.gets.chomp
     
     # Parse headers
-    headers = []
+    requestHeaders = {}
     while (line = client_socket.gets) && line != "\r\n"
-        headers << line.chomp
+        key, val = line.chomp.split(': ')
+        requestHeaders[key.downcase] = val
     end
 
     statusCode = 404
@@ -32,28 +33,32 @@ loop do
 
     # Determine status code based on path
     verb, path, httpVersion = requestLine.split(' ')
-    param = ''
+    body = ''
     if path == '/'
         statusCode = 200
         reason = "OK"
     elsif path[0, 6] == '/echo/'
         statusCode = 200
         reason = "OK"
-        param = path[6..-1]
+        body = path[6..-1]
+    elsif path == '/user-agent'
+        statusCode = 200
+        reason = "OK"
+        body = requestHeaders['user-agent']
     end
 
     # Status line
     client_socket.print "#{HTTP_VERSION} #{statusCode} #{reason}\r\n"
 
     # Headers
-    headers = {
+    responseHeaders = {
         "Content-Type": "text/plain",
-        "Content-Length": param.length
+        "Content-Length": body.length
     }
-    printHeaders(client_socket, headers)
+    printHeaders(client_socket, responseHeaders)
 
     # Body
-    client_socket.print param
+    client_socket.print body
 
     client_socket.close
 end
